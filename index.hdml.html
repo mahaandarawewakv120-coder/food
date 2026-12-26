@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <title>පාසල් ආහාර වැඩසටහන - මහ අන්දරවැව කනිෂ්ඨ විද්‍යාලය</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Noto Sans Sinhala Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background-color: #f0fdfa;
+      color: #1e293b;
+    }
+    /* Custom scrollbar for tables */
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 4px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #0d9488;
+      border-radius: 4px;
+    }
+
+    /* Official Report Table Styling */
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    .report-table th,
+    .report-table td {
+      border: 1px solid #334155;
+      padding: 3px 4px;
+      vertical-align: middle;
+    }
+    .report-table th {
+      background-color: #e6fffa;
+      font-weight: 700;
+      text-align: center;
+      color: #0f172a;
+    }
+
+    /* Print Styles for Single-Page A4 PDF */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 6mm 6mm 6mm 6mm;
+      }
+      body.print-landscape @page {
+        size: A4 landscape;
+        margin: 6mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-container {
+        display: block !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      /* Hide inactive report during printing */
+      body.printing-annex05 #tab-annex09,
+      body.printing-annex05 #tab-entry,
+      body.printing-annex05 #tab-backup {
+        display: none !important;
+      }
+      body.printing-annex05 #tab-annex05 {
+        display: block !important;
+      }
+      body.printing-annex09 #tab-annex05,
+      body.printing-annex09 #tab-entry,
+      body.printing-annex09 #tab-backup {
+        display: none !important;
+      }
+      body.printing-annex09 #tab-annex09 {
+        display: block !important;
+      }
+
+      .report-table {
+        font-size: 7.5px !important;
+        line-height: 1.15 !important;
+      }
+      .report-table th,
+      .report-table td {
+        border: 0.7px solid #000000 !important;
+        padding: 1.5px 2px !important;
+      }
+      .report-table th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-header-title {
+        font-size: 12px !important;
+        margin-bottom: 2px !important;
+      }
+      .print-meta-text {
+        font-size: 9px !important;
+      }
+      .print-sig-box {
+        font-size: 8.5px !important;
+        margin-top: 8px !important;
+      }
+      .table-scroll {
+        overflow: visible !important;
+      }
+      .annex-footer-box {
+        font-size: 8px !important;
+        margin-top: 6px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast / Message Box (No alert/confirm used) -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div id="toast-inner" class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-white bg-teal-700 font-medium text-sm">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">සාර්ථකව සුරකින ලදී!</span>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-teal-100">
+      <h3 class="text-lg font-bold text-slate-800 mb-2" id="confirm-title">තහවුරු කරන්න</h3>
+      <p class="text-sm text-slate-600 mb-6" id="confirm-text">ඔබට මෙම ක්‍රියාව සිදු කිරීමට අවශ්‍ය බව විශ්වාසද?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">අවලංගු කරන්න</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">තහවුරු කරන්න</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Banner -->
+  <header class="no-print relative overflow-hidden bg-gradient-to-r from-teal-800 via-emerald-700 to-teal-700 text-white shadow-lg">
+    <!-- Optional Custom Cover Photo Layer -->
+    <div id="hero-bg" class="absolute inset-0 bg-cover bg-center opacity-25 transition-all duration-500"></div>
+    <div class="relative max-w-7xl mx-auto px-4 py-5 sm:py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/15 backdrop-blur border border-white/25 flex items-center justify-center text-2xl sm:text-3xl shadow-inner shrink-0">
+          🍛
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/30 border border-emerald-300/40 text-emerald-50">චක්‍රලේඛ අංක 14/2025</span>
+            <span id="offline-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/20 text-white flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-green-300 inline-block"></span> Offline සුදානම්
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-bold leading-tight drop-shadow-sm">පාසල් ළමුන් සඳහා ආහාර ලබා දීමේ රජයේ පෝෂණ වැඩසටහන</h1>
+          <p class="text-xs sm:text-sm text-teal-100 font-medium mt-0.5">මහ අන්දරවැව කනිෂ්ඨ විද්‍යාලය • පුත්තලම කලාප අධ්‍යාපන කාර්යාලය</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+          <span>🖼️</span> කවරයේ ඡායාරූපය
+          <input type="file" id="cover-upload" accept="image/*" class="hidden">
+        </label>
+        <button id="remove-cover-btn" class="hidden px-3 py-2 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-xs font-semibold transition">ඉවත් කරන්න</button>
+        <button id="install-help-btn" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-bold transition shadow-sm flex items-center gap-1.5">
+          <span>📲</span> Install කරගන්න
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Settings Bar -->
+  <section class="no-print bg-white border-b border-teal-100 shadow-sm sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Selectors -->
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
+        <div class="flex flex-col">
+          <label class="text-[10px] font-bold text-teal-700 uppercase tracking-wide mb-0.5">මාසය</label>
+          <select id="global-month" class="rounded-lg border border-teal-200 bg-teal-50/50 px-3 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+        </div>
+        <div class="flex flex-col">
+          <label class="text-[10px] font-bold text-teal-700 uppercase tracking-wide mb-0.5">වර්ෂය</label>
+          <select id="global-year" class="rounded-lg border border-teal-200 bg-teal-50/50 px-3 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+        </div>
+        <div class="flex flex-col">
+          <label class="text-[10px] font-bold text-teal-700 uppercase tracking-wide mb-0.5">ශ්‍රේණිය</label>
+          <select id="global-grade" class="rounded-lg border border-teal-200 bg-teal-50/50 px-3 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="1-9" selected>1-9</option>
+            <option value="1-5">1-5</option>
+            <option value="6-9">6-9</option>
+          </select>
+        </div>
+        <div class="flex flex-col">
+          <label class="text-[10px] font-bold text-teal-700 uppercase tracking-wide mb-0.5">නාම ලේඛනයේ ශිෂ්‍ය සංඛ්‍යාව</label>
+          <select id="global-students" class="rounded-lg border border-teal-200 bg-teal-50/50 px-3 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex overflow-x-auto gap-1.5 pb-1 lg:pb-0">
+        <button data-tab="tab-entry" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-700 text-white shadow-sm transition">
+          📝 දෛනික දත්ත ඇතුළත් කිරීම
+        </button>
+        <button data-tab="tab-annex05" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-50 text-teal-800 hover:bg-teal-100 transition">
+          📄 ඇමුණුම 05
+        </button>
+        <button data-tab="tab-annex09" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-50 text-teal-800 hover:bg-teal-100 transition">
+          💰 ඇමුණුම 09
+        </button>
+        <button data-tab="tab-backup" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-50 text-teal-800 hover:bg-teal-100 transition">
+          💾 Backup / Restore
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 print-only-container">
+
+    <!-- TAB 1: DAILY ENTRY FORM -->
+    <div id="tab-entry" class="tab-panel space-y-5">
+      <!-- Quick Summary Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-teal-100 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">ආහාර දුන් දින ගණන</div>
+          <div id="stat-days" class="text-2xl font-bold text-teal-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-teal-100 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">මුළු ශිෂ්‍ය වේල් (මාසයට)</div>
+          <div id="stat-total-meals" class="text-2xl font-bold text-emerald-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-teal-100 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">මුළු මුදල (රු. 117 බැගින්)</div>
+          <div id="stat-total-amount" class="text-2xl font-bold text-amber-600 mt-1">රු. 0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-teal-100 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">දුන් මුළු බිත්තර</div>
+          <div id="stat-total-eggs" class="text-2xl font-bold text-sky-700 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Entry Form Card -->
+      <div class="bg-white rounded-2xl shadow-md border border-teal-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-teal-50 to-emerald-50 px-5 py-3.5 border-b border-teal-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-teal-900">දෛනික තොරතුරු ඇතුළත් කිරීම (ඇමුණුම 05 සහ 09)</h2>
+            <p class="text-xs text-teal-700">මෙහි සුරකින දත්ත ඇමුණුම 05 සහ ඇමුණුම 09 යන වාර්තා දෙකටම ස්වයංක්‍රීයව එක් වේ.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold text-teal-900">දිනය තෝරන්න:</label>
+            <select id="entry-day" class="rounded-xl border-2 border-teal-400 bg-white px-3 py-1.5 text-sm font-bold text-teal-900 focus:outline-none"></select>
+          </div>
+        </div>
+
+        <form id="daily-form" class="p-4 sm:p-6 space-y-5">
+          <!-- Attendance Section -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+              <span>👧👦</span> දෛනික ශිෂ්‍ය පැමිණීම (සහ ගණනය කිරීම්)
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ගැහැනු</label>
+                <input type="number" min="0" id="f-girls" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">පිරිමි</label>
+                <input type="number" min="0" id="f-boys" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">එකතුව (ස්වයං.)</label>
+                <input type="text" id="f-total" readonly value="0" class="w-full rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-bold text-teal-800">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">පැමිණීමේ % (ස්වයං.)</label>
+                <input type="text" id="f-percent" readonly value="0%" class="w-full rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-bold text-teal-800">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ඒකක මිල (රු.)</label>
+                <input type="text" readonly value="117" class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm font-bold text-slate-700">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">මුළු මුදල (රු.)</label>
+                <input type="text" id="f-amount" readonly value="0" class="w-full rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-800">
+              </div>
+            </div>
+          </div>
+
+          <!-- Food Recipe Section (Annex 13 - NO fruits inside this section) -->
+          <div class="bg-emerald-50/60 rounded-xl p-4 border border-emerald-200">
+            <h3 class="text-sm font-bold text-emerald-900 mb-1 flex items-center gap-2">
+              <span>🍚</span> ලබා දුන් ආහාර වට්ටෝරුව (ඇමුණුම 13 - පලතුරු මෙහි ඇතුළත් නොවේ)
+            </h3>
+            <p class="text-[11px] text-emerald-700 mb-3">එක් එක් කොටස සඳහා අදාළ ආහාර වර්ගය තෝරන්න.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ප්‍රධාන ආහාරය / බත්</label>
+                <select id="f-rice" class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ධාන්‍ය / පරිප්පු වෑංජනය</label>
+                <select id="f-dal" class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">එළවළු 1</label>
+                <select id="f-veg1" class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">එළවළු 2 (අවශ්‍ය නම්)</label>
+                <select id="f-veg2" class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">සත්වමය ආහාර (මාළු / මස් / කරවල)</label>
+                <select id="f-protein" class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">පලා හෝ සලාද වර්ග</label>
+                <select id="f-greens" class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500"></select>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">අමතර / මෙනුවේ නැති දේවල් (උදා: පපඩම්, වඩේ, මී කිරි)</label>
+                <input type="text" id="f-custom-food" placeholder="මෙනුවේ නැති දෙයක් තිබේ නම් මෙහි ටයිප් කරන්න..." class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500">
+              </div>
+            </div>
+          </div>
+
+          <!-- Fruit, Eggs, Rice Donor (Annex 09 specific) & Officer (Annex 05 specific) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Annex 09 Specific -->
+            <div class="bg-amber-50/60 rounded-xl p-4 border border-amber-200 space-y-3">
+              <h3 class="text-sm font-bold text-amber-900">💰 ඇමුණුම 09 සඳහා අමතර තොරතුරු</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">සහල් ප්‍රදානය කළ ආයතනය</label>
+                  <select id="f-donor" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">ලබා දුන් බිත්තර ප්‍රමාණය</label>
+                  <input type="number" min="0" id="f-eggs" placeholder="0" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">ලබා දුන් පලතුරු වර්ගය (ඇමුණුම 13)</label>
+                  <select id="f-fruit" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500"></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Annex 05 Auto-Fill & Officer -->
+            <div class="bg-sky-50/60 rounded-xl p-4 border border-sky-200 space-y-3">
+              <h3 class="text-sm font-bold text-sky-900">👨‍⚕️ ඇමුණුම 05 අධීක්ෂණ තොරතුරු (ස්වයංක්‍රීය පිරවීම)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">අධීක්ෂණ නිලධාරියාගේ නම</label>
+                  <select id="f-officer" class="w-full rounded-xl border border-sky-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">සබන් දමා අත් සේදීම</label>
+                  <input type="text" id="f-handwash" value="හොඳයි" class="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">ප්‍රමාණාත්මක බව</label>
+                  <input type="text" id="f-quantity" value="සතුටුදායකයි" class="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">ගුණාත්මක බව</label>
+                  <select id="f-quality" class="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm">
+                    <option value="ඔව්" selected>ඔව්</option>
+                    <option value="නැත">නැත</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">නිලධාරියාගේ සටහන</label>
+                  <input type="text" id="f-note" value="සතුටුදායකයි" class="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <button type="button" id="clear-day-btn" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold transition border border-rose-200">
+              🗑️ මෙම දිනය මකන්න
+            </button>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-md transition flex items-center gap-2">
+                <span>💾</span> දත්ත සුරකින්න
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 2: ANNEX 05 REPORT -->
+    <div id="tab-annex05" class="tab-panel hidden space-y-4">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-teal-100 shadow-sm">
+        <div>
+          <h2 class="text-base font-bold text-teal-900">ඇමුණුම 05 - දෛනික ආහාර වාර්තාව</h2>
+          <p class="text-xs text-slate-500">A4 තනි පිටුවකට ගැළපෙන පරිදි PDF ලෙස Print/Download කරගන්න.</p>
+        </div>
+        <button onclick="printReport('annex05')" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-md transition flex items-center gap-2">
+          <span>🖨️</span> ඇමුණුම 05 PDF ලෙස ලබාගන්න
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 sm:p-6 print-only-container">
+        <!-- Official Header Annex 05 -->
+        <div class="text-center mb-2">
+          <div class="text-xs font-semibold text-right">ඇමුණුම 05</div>
+          <h3 class="print-header-title text-sm sm:text-base font-bold text-slate-900">පාසල් ළමුන් සඳහා ආහාර ලබා දීමේ රජයේ පෝෂණ වැඩසටහන</h3>
+          <p class="print-header-title text-xs sm:text-sm font-bold text-slate-800">ලබා දෙන ආහාර වේල් ක්‍රියාත්මක කිරීම පිළිබඳ දෛනික වාර්තාව - <span id="a5-year">2026</span></p>
+        </div>
+
+        <div class="print-meta-text flex flex-wrap justify-between gap-2 text-xs font-semibold mb-2 border-b border-slate-300 pb-1.5">
+          <div>පාසල: <span class="font-bold">මහ අන්දරවැව කනිෂ්ඨ විද්‍යාලය</span></div>
+          <div>මාසය: <span id="a5-month" class="font-bold"></span></div>
+          <div>ශ්‍රේණිය: <span id="a5-grade" class="font-bold">1-9</span></div>
+          <div>නාම ලේඛනයේ ශිෂ්‍ය සංඛ්‍යාව: <span id="a5-students" class="font-bold"></span></div>
+        </div>
+
+        <div class="table-scroll overflow-x-auto">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th class="w-8">දිනය</th>
+                <th class="w-12">දෛනික<br>පැමිණීම</th>
+                <th>ලබා දුන් ආහාර වට්ටෝරුව</th>
+                <th class="w-16">කෑමට පෙර හා<br>පසුව සබන් දමා<br>අත් සේදීම</th>
+                <th class="w-16">ආහාරවල<br>ප්‍රමාණාත්මක බව<br>(සතුටුදායක ද)</th>
+                <th class="w-14">ආහාරවල<br>ගුණාත්මක බව<br>(ඔව්/නැත)</th>
+                <th class="w-16">ගුරු භවතාගේ<br>අත්සන</th>
+                <th class="w-28">අධීක්ෂණ නිලධාරියාගේ නම<br>(සෞඛ්‍ය හෝ අධ්‍යාපන)</th>
+                <th class="w-18">අධීක්ෂණ<br>නිලධාරියාගේ<br>සටහන</th>
+                <th class="w-14">අත්සන</th>
+              </tr>
+            </thead>
+            <tbody id="a5-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Annex 05 Footer -->
+        <div class="annex-footer-box mt-3 pt-2 border-t border-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="border border-slate-400 p-2 rounded">
+            <strong>නියමිත ආහාර වට්ටෝරු ලබා නොදුන් දින ගණන :-</strong>
+            <input type="text" id="a5-missed-days" class="no-print ml-2 border-b border-slate-400 w-16 text-center focus:outline-none">
+            <span id="a5-missed-days-print" class="hidden print:inline font-bold ml-1"></span>
+          </div>
+          <div class="border border-slate-400 p-2 rounded">
+            <strong>හේතුව :-</strong>
+            <input type="text" id="a5-missed-reason" class="no-print ml-2 border-b border-slate-400 w-48 focus:outline-none">
+            <span id="a5-missed-reason-print" class="hidden print:inline ml-1"></span>
+          </div>
+        </div>
+        <div class="text-[9px] text-center text-slate-500 mt-2">පාසල් ළමුන් සඳහා ආහාර ලබා දීමේ රජයේ පෝෂණ වැඩසටහන — ඇමුණුම 05 (චක්‍රලේඛ අංක 14/2025)</div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ANNEX 09 REPORT -->
+    <div id="tab-annex09" class="tab-panel hidden space-y-4">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-teal-100 shadow-sm">
+        <div>
+          <h2 class="text-base font-bold text-teal-900">ඇමුණුම 09 - මාසික මූල්‍ය ප්‍රගති වාර්තාව</h2>
+          <p class="text-xs text-slate-500">දින 31ම සහ අත්සන් කොටස් සියල්ල A4 තනි පිටුවකට ගැළපෙන පරිදි PDF ලෙස Print/Download කරගන්න.</p>
+        </div>
+        <button onclick="printReport('annex09')" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-md transition flex items-center gap-2">
+          <span>🖨️</span> ඇමුණුම 09 PDF ලෙස ලබාගන්න
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 sm:p-6 print-only-container">
+        <!-- Official Header Annex 09 -->
+        <div class="flex justify-between items-start text-xs font-semibold mb-1">
+          <div>කලාප අධ්‍යාපන කාර්යාලය : <span class="font-bold">පුත්තලම</span></div>
+          <div>ඇමුණුම 09</div>
+        </div>
+        <div class="text-xs font-semibold mb-1">පාසලේ නම : <span class="font-bold">මහ අන්දරවැව කනිෂ්ඨ විද්‍යාලය</span></div>
+        <div class="text-center mb-2">
+          <h3 class="print-header-title text-sm sm:text-base font-bold">පාසල් ළමුන් සඳහා ආහාර ලබා දීමේ රජයේ පෝෂණ වැඩසටහන - <span id="a9-year">2026</span></h3>
+          <p class="print-header-title text-xs sm:text-sm font-bold">මාසික මූල්‍ය ප්‍රගති වාර්තාව</p>
+        </div>
+
+        <div class="print-meta-text flex flex-wrap justify-between gap-2 text-xs font-semibold mb-2">
+          <div>මාසය : <span id="a9-month" class="font-bold"></span></div>
+          <div>අදාළ මුළු ශිෂ්‍ය සංඛ්‍යාව : <span id="a9-students" class="font-bold"></span></div>
+        </div>
+
+        <div class="text-[9.5px] leading-tight mb-2 p-1.5 bg-slate-50 border border-slate-300 rounded">
+          <div>1. i. මුළු ශිෂ්‍ය සංඛ්‍යාවේ පැමිණීම 89%ක් හෝ ඊට අඩු අවස්ථාවල 90% ලෙස ගෙවීම = මුළු ශිෂ්‍ය සංඛ්‍යාව × 90% × Rs. 117</div>
+          <div>ii. මුළු ශිෂ්‍ය සංඛ්‍යාවේ පැමිණීම 90% හෝ ඊට වැඩි අවස්ථාවල 100% ලෙස ගෙවීම = මුළු ශිෂ්‍ය සංඛ්‍යාව × Rs. 117</div>
+        </div>
+
+        <div class="table-scroll overflow-x-auto">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th class="w-8">දිනය</th>
+                <th class="w-10">ගැහැනු</th>
+                <th class="w-10">පිරිමි</th>
+                <th class="w-10">එකතුව</th>
+                <th class="w-12">පැමිණීමේ<br>ප්‍රතිශතය</th>
+                <th class="w-12">දිනට නියමිත<br>ඒකකයක<br>මිල රු.</th>
+                <th class="w-16">දිනට නියමිත<br>මුදල රු.</th>
+                <th class="w-24">සහල් ප්‍රදානය<br>කරනු ලබන<br>ආයතනය</th>
+                <th>ආහාර වට්ටෝරුව</th>
+                <th class="w-12">ලබා දුන්<br>බිත්තර<br>ප්‍රමාණය</th>
+                <th class="w-24">ලබා දුන්<br>පලතුරු<br>වර්ගය</th>
+              </tr>
+            </thead>
+            <tbody id="a9-tbody"></tbody>
+            <tfoot>
+              <tr class="font-bold bg-teal-50">
+                <td class="text-center">එකතුව</td>
+                <td id="a9-sum-girls" class="text-center">0</td>
+                <td id="a9-sum-boys" class="text-center">0</td>
+                <td id="a9-sum-total" class="text-center">0</td>
+                <td class="text-center">-</td>
+                <td class="text-center">-</td>
+                <td id="a9-sum-amount" class="text-right pr-1">0</td>
+                <td class="text-center">-</td>
+                <td class="text-center">-</td>
+                <td id="a9-sum-eggs" class="text-center">0</td>
+                <td class="text-center">-</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <p class="text-[9.5px] mt-2 leading-snug">
+          සතියකට බිත්තර 1 ක් සමඟ ලබා දී ඇති ආහාර වට්ටෝරුව අනුව නියමිත පරිදි සෑම දිනක ම ආහාර වේල් ලබාදුන් බවත්, ඒවා ලේඛනවල ඇතුළත් කර ඇති බවත් මෙය ඒ අනුව සකස් කරන ලද බවත් සහතික කරමි.
+        </p>
+
+        <!-- Signatures matching Annex 09 -->
+        <div class="print-sig-box grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6 text-center text-[10px] font-semibold">
+          <div class="pt-6 border-t border-slate-500">විදුහල්පතිගේ අත්සන / දිනය</div>
+          <div class="pt-6 border-t border-slate-500">පාසල් සංවර්ධන සමිති<br>භාණ්ඩාගාරික</div>
+          <div class="pt-6 border-t border-slate-500">නිර්දේශය</div>
+          <div class="pt-6 border-t border-slate-500">අනුමැතිය</div>
+          <div class="pt-6 border-t border-slate-500 col-span-2 sm:col-span-1">වියදම සහතික කිරීම</div>
+        </div>
+        <div class="text-[9px] text-center text-slate-500 mt-2">පාසල් ළමුන් සඳහා ආහාර ලබා දීමේ රජයේ පෝෂණ වැඩසටහන — ඇමුණුම 09 (චක්‍රලේඛ අංක 14/2025)</div>
+      </div>
+    </div>
+
+    <!-- TAB 4: BACKUP & RESTORE -->
+    <div id="tab-backup" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-md border border-teal-100 p-6 space-y-6">
+        <div>
+          <h2 class="text-lg font-bold text-teal-900">💾 දත්ත සුරැකීම (Auto Backup) සහ නැවත ලබාගැනීම (Restore)</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            ඔබ ඇතුළත් කරන සියලුම දත්ත මෙම උපාංගයේ <code class="bg-slate-100 px-1.5 py-0.5 rounded text-teal-700 font-semibold">localStorage</code> හි ස්වයංක්‍රීයව සුරැකේ.
+            කෙසේ වෙතත්, දත්ත ආරක්ෂාව සඳහා මාසයකට වරක් Backup ගොනුවක් (JSON) Download කර ආරක්ෂිතව තබා ගැනීම නිර්දේශ කෙරේ.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="border border-teal-200 bg-teal-50/50 rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="text-2xl mb-2">⬇️</div>
+              <h3 class="font-bold text-teal-900">Backup Download කරන්න</h3>
+              <p class="text-xs text-slate-600 mt-1">සියලුම මාසවල දත්ත සහ සැකසුම් JSON ගොනුවක් ලෙස බාගත කරන්න.</p>
+            </div>
+            <button id="export-backup-btn" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition">
+              Backup ගොනුව Download කරන්න
+            </button>
+          </div>
+
+          <div class="border border-sky-200 bg-sky-50/50 rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="text-2xl mb-2">⬆️</div>
+              <h3 class="font-bold text-sky-900">Backup Restore කරන්න</h3>
+              <p class="text-xs text-slate-600 mt-1">කලින් Download කළ JSON Backup ගොනුවක් තෝරා දත්ත නැවත ලබාගන්න.</p>
+            </div>
+            <label class="w-full text-center cursor-pointer py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">
+              JSON ගොනුව තෝරන්න
+              <input type="file" id="import-backup-input" accept=".json" class="hidden">
+            </label>
+          </div>
+
+          <div class="border border-rose-200 bg-rose-50/50 rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="text-2xl mb-2">🗑️</div>
+              <h3 class="font-bold text-rose-900">තෝරාගත් මාසය මකන්න</h3>
+              <p class="text-xs text-slate-600 mt-1">දැනට තෝරාගෙන ඇති මාසයේ සියලු දෛනික දත්ත පමණක් මකා දමන්න.</p>
+            </div>
+            <button id="clear-month-btn" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition">
+              මෙම මාසයේ දත්ත මකන්න
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="no-print bg-white border-t border-teal-100 py-4 text-center text-xs text-slate-500">
+    මහ අන්දරවැව කනිෂ්ඨ විද්‍යාලය • පුත්තලම කලාප අධ්‍යාපන කාර්යාලය • චක්‍රලේඛ අංක 14/2025
+  </footer>
+
+  <!-- Install Help Modal -->
+  <div id="install-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-teal-100">
+      <h3 class="text-lg font-bold text-teal-900 mb-3">📲 දුරකථනයේ / පරිගණකයේ Install කරගන්නා ආකාරය</h3>
+      <div class="text-sm text-slate-700 space-y-3">
+        <div>
+          <strong class="text-teal-800">Android දුරකථනයේ (Chrome):</strong>
+          <p class="text-xs mt-0.5">ඉහළ දකුණු කෙළවරේ ඇති තිත් 3 (⋮) ඔබා <b>"Add to Home screen"</b> හෝ <b>"Install app"</b> තෝරන්න.</p>
+        </div>
+        <div>
+          <strong class="text-teal-800">පරිගණකයේ (Chrome / Edge):</strong>
+          <p class="text-xs mt-0.5">Browser එකේ Address bar එකේ දකුණු පැත්තේ ඇති <b>Install (⊕ / ↓)</b> අයිකනය ක්ලික් කරන්න.</p>
+        </div>
+        <p class="text-xs text-emerald-700 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200">
+          මෙම ගොනුව Offline වුවද සම්පූර්ණයෙන්ම ක්‍රියාත්මක වන අතර ඔබේ සියලු දත්ත ආරක්ෂිතව සුරැකේ.
+        </p>
+      </div>
+      <div class="mt-5 text-right">
+        <button onclick="document.getElementById('install-modal').classList.add('hidden')" class="px-5 py-2 rounded-xl bg-teal-700 text-white text-sm font-bold">හරි</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. CONSTANTS & DROPDOWN LISTS (Strictly from Circular 14/2025 & Annex 13)
+    // =========================================================
+    const MONTHS_SI = [
+      "ජනවාරි", "පෙබරවාරි", "මාර්තු", "අප්‍රේල්", "මැයි", "ජූනි",
+      "ජූලි", "අගෝස්තු", "සැප්තැම්බර්", "ඔක්තෝබර්", "නොවැම්බර්", "දෙසැම්බර්"
+    ];
+
+    const RICE_LIST = [
+      "බත්", "ෆ්‍රයිඩ් රයිස්", "තක්කාලි බත්", "කහ බත්", "තෝසේ", "කිරිබත්", "මුං ඇට කිරිබත්"
+    ];
+
+    const DAL_LIST = [
+      "තෙම්පරාදු පරිප්පු ව්‍යාංජනය", "පරිප්පු වෑංජනය", "සාම්බාරු සමග පරිප්පු",
+      "මුං ඇට වෑංජනය", "කඩල වෑංජනය", "කව්පි වෑංජනය", "සාම්බාරු සමග කඩල"
+    ];
+
+    const VEG_LIST = [
+      "බණ්ඩක්කා", "මෑකරල්", "බෝංචි", "දඹල", "වට්ටක්කා", "කැරට්", "බීට්", "රාබු",
+      "පතෝල", "අළු කෙසෙල්", "කෙසෙල්මුව", "අවර", "ගෝවා", "මුරුංගා", "මාළු මිරිස්",
+      "නෝකෝල්", "බටු", "පිපිඤ්ඤා", "කොස්", "දෙල්", "පොළොස්", "මඤ්ඤොක්කා", "බතල",
+      "වටානා", "මිශ්‍ර එළවළු"
+    ];
+
+    const PROTEIN_LIST = [
+      "වැව් මාළු", "මුහුදු මාළු", "ගඟේ මාළු", "මිරිදිය මාළු", "කරවල",
+      "සැමන් / ටින් මාළු", "හාල්මැස්සෝ", "කූනිස්සෝ", "කුකුළු මස්", "මස්",
+      "තැම්බූ බිත්තර", "බිත්තර"
+    ];
+
+    const GREENS_LIST = [
+      "කතුරුමුරුංගා කොළ", "මුරුංගා කොළ", "මුගුණුවැන්න", "ගොටුකොළ", "කංකුං",
+      "රාබු කොළ", "නෝකෝල් කොළ", "වට්ටක්කා දළු", "බීට් කොළ", "සාරණ", "තම්පලා",
+      "නිවිති කොළ", "මඤ්ඤොක්කා කොළ", "අඟුණ කොළ", "මැල්ල කොළ", "මිශ්‍ර පලා",
+      "පැෂන් කොළ", "සියඹලා කොළ", "ජපන් බටු කොළ", "බතල කොළ", "අසමෝදගම් කොළ",
+      "එළවළු සලාද", "පොල් මැල්ලුම"
+    ];
+
+    const FRUIT_LIST = [
+      "කෙසෙල් 1", "අන්නාසි පෙති 1", "කුඩා පේර 1", "ගස්ලබු ලොකු තීරුවක්",
+      "කොමඩු ලොකු පෙති 1", "වෙරළු ගෙඩි 5 හෝ වැඩියෙන්", "ඩ්‍රැගන් ෆෲට් කෑල්ලක්",
+      "නෙල්ලි ගෙඩි 5 හෝ වැඩියෙන්", "උගුරැස්ස ගෙඩි 5 හෝ වැඩියෙන්",
+      "ජම්බු ගෙඩි 5", "කාමරංකා 1/ කෑල්ලක්", "අඹ", "වෙනත්"
+    ];
+
+    const DONOR_LIST = [
+      "ලෝක බැංකුව", "ආසියානු සංවර්ධන බැංකුව", "පරිත්‍යාග මඟින්",
+      "සැපයුම්කරුවන් මගින්", "වෙනත්"
+    ];
+
+    const OFFICER_LIST = [
+      "T.M.D.U. තෙන්නකෝන්",
+      "J.A.C ජයසේකර",
+      "K. නිරෝෂා",
+      "K.H.M.C.U. කුමාර",
+      "K.P.C.A. විමලසේන"
+    ];
+
+    const UNIT_PRICE = 117;
+    const STORAGE_KEY = "maha_andarawawe_meal_program_v1";
+
+    // =========================================================
+    // 2. STATE & STORAGE HELPERS
+    // =========================================================
+    let appData = {
+      coverPhoto: "",
+      months: {} // key: "YYYY-MM" => { settings: { students, grade, missedDays, missedReason }, days: { "1": { ... } } }
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appData = {
+            coverPhoto: parsed.coverPhoto || "",
+            months: parsed.months || {}
+          };
+        }
+      } catch (e) {
+        console.error("Failed to load data:", e);
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast("දත්ත සුරැකීමේ දෝෂයකි (Storage පිරී තිබිය හැක)", true);
+      }
+    }
+
+    function getMonthKey() {
+      const y = document.getElementById("global-year").value;
+      const m = String(parseInt(document.getElementById("global-month").value, 10) + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function getOrCreateMonth(key) {
+      if (!appData.months[key]) {
+        appData.months[key] = {
+          settings: {
+            students: parseInt(document.getElementById("global-students").value, 10) || 145,
+            grade: document.getElementById("global-grade").value || "1-9",
+            missedDays: "",
+            missedReason: ""
+          },
+          days: {}
+        };
+      }
+      return appData.months[key];
+    }
+
+    function daysInMonth(year, monthIndex) {
+      return new Date(year, monthIndex + 1, 0).getDate();
+    }
+
+    function populateSelect(el, items, placeholder = "-- තෝරන්න --") {
+      el.innerHTML = "";
+      if (placeholder !== null) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = placeholder;
+        el.appendChild(opt);
+      }
+      items.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        el.appendChild(opt);
+      });
+    }
+
+    // Toast notification helper
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById("toast");
+      const inner = document.getElementById("toast-inner");
+      const icon = document.getElementById("toast-icon");
+      const msgEl = document.getElementById("toast-msg");
+
+      msgEl.textContent = msg;
+      icon.textContent = isError ? "⚠️" : "✅";
+      inner.className = `flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-white font-medium text-sm ${isError ? "bg-rose-600" : "bg-teal-700"}`;
+
+      toast.classList.remove("hidden");
+      setTimeout(() => {
+        toast.classList.remove("translate-y-4", "opacity-0");
+      }, 10);
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("translate-y-4", "opacity-0");
+        setTimeout(() => toast.classList.add("hidden"), 300);
+      }, 2800);
+    }
+
+    // Custom Confirm helper
+    function askConfirm(title, text, onOk) {
+      const modal = document.getElementById("confirm-modal");
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-text").textContent = text;
+      modal.classList.remove("hidden");
+
+      const okBtn = document.getElementById("confirm-ok");
+      const cancelBtn = document.getElementById("confirm-cancel");
+
+      const cleanup = () => {
+        modal.classList.add("hidden");
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+      okBtn.onclick = () => {
+        cleanup();
+        onOk();
+      };
+      cancelBtn.onclick = cleanup;
+    }
+
+    // =========================================================
+    // 3. INITIALIZATION
+    // =========================================================
+    function init() {
+      loadData();
+
+      // Populate Global Month
+      const monthSel = document.getElementById("global-month");
+      MONTHS_SI.forEach((m, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = m;
+        monthSel.appendChild(opt);
+      });
+
+      // Populate Global Year
+      const yearSel = document.getElementById("global-year");
+      const now = new Date();
+      const curYear = now.getFullYear();
+      for (let y = curYear - 2; y <= curYear + 3; y++) {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        yearSel.appendChild(opt);
+      }
+      monthSel.value = now.getMonth();
+      yearSel.value = curYear;
+
+      // Populate Students 140 to 150
+      const studentSel = document.getElementById("global-students");
+      for (let s = 140; s <= 150; s++) {
+        const opt = document.createElement("option");
+        opt.value = s;
+        opt.textContent = s;
+        studentSel.appendChild(opt);
+      }
+      studentSel.value = "145";
+
+      // Populate Food & Form Dropdowns
+      populateSelect(document.getElementById("f-rice"), RICE_LIST);
+      populateSelect(document.getElementById("f-dal"), DAL_LIST);
+      populateSelect(document.getElementById("f-veg1"), VEG_LIST);
+      populateSelect(document.getElementById("f-veg2"), VEG_LIST, "-- නැත / තෝරන්න --");
+      populateSelect(document.getElementById("f-protein"), PROTEIN_LIST);
+      populateSelect(document.getElementById("f-greens"), GREENS_LIST);
+      populateSelect(document.getElementById("f-donor"), DONOR_LIST);
+      populateSelect(document.getElementById("f-fruit"), FRUIT_LIST);
+      populateSelect(document.getElementById("f-officer"), OFFICER_LIST);
+
+      // Apply saved cover photo
+      applyCoverPhoto();
+
+      // Bind Tab Switching
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Bind Global Setting changes
+      ["global-month", "global-year"].forEach(id => {
+        document.getElementById(id).addEventListener("change", () => {
+          updateDayDropdown();
+          syncSettingsFromMonth();
+          loadDayIntoForm();
+          renderReports();
+        });
+      });
+
+      document.getElementById("global-students").addEventListener("change", () => {
+        const monthObj = getOrCreateMonth(getMonthKey());
+        monthObj.settings.students = parseInt(document.getElementById("global-students").value, 10);
+        saveData();
+        recalcFormTotals();
+        renderReports();
+      });
+
+      document.getElementById("global-grade").addEventListener("change", () => {
+        const monthObj = getOrCreateMonth(getMonthKey());
+        monthObj.settings.grade = document.getElementById("global-grade").value;
+        saveData();
+        renderReports();
+      });
+
+      document.getElementById("entry-day").addEventListener("change", loadDayIntoForm);
+
+      // Live calc for girls/boys
+      document.getElementById("f-girls").addEventListener("input", recalcFormTotals);
+      document.getElementById("f-boys").addEventListener("input", recalcFormTotals);
+
+      // Save Form
+      document.getElementById("daily-form").addEventListener("submit", e => {
+        e.preventDefault();
+        saveCurrentDay();
+      });
+
+      // Clear single day
+      document.getElementById("clear-day-btn").addEventListener("click", () => {
+        const day = document.getElementById("entry-day").value;
+        askConfirm(
+          "දිනයේ දත්ත මකන්න",
+          `${day} වන දිනයේ දත්ත මකා දැමීමට ඔබට විශ්වාසද?`,
+          () => {
+            const monthObj = getOrCreateMonth(getMonthKey());
+            delete monthObj.days[day];
+            saveData();
+            loadDayIntoForm();
+            renderReports();
+            showToast(`${day} වන දිනයේ දත්ත මකන ලදී.`);
+          }
+        );
+      });
+
+      // Annex 05 missed days/reason inputs
+      document.getElementById("a5-missed-days").addEventListener("input", e => {
+        const m = getOrCreateMonth(getMonthKey());
+        m.settings.missedDays = e.target.value;
+        document.getElementById("a5-missed-days-print").textContent = e.target.value;
+        saveData();
+      });
+      document.getElementById("a5-missed-reason").addEventListener("input", e => {
+        const m = getOrCreateMonth(getMonthKey());
+        m.settings.missedReason = e.target.value;
+        document.getElementById("a5-missed-reason-print").textContent = e.target.value;
+        saveData();
+      });
+
+      // Cover Photo Upload
+      document.getElementById("cover-upload").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          appData.coverPhoto = ev.target.result;
+          saveData();
+          applyCoverPhoto();
+          showToast("කවරයේ ඡායාරූපය යාවත්කාලීන කරන ලදී!");
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById("remove-cover-btn").addEventListener("click", () => {
+        appData.coverPhoto = "";
+        saveData();
+        applyCoverPhoto();
+        showToast("කවරයේ ඡායාරූපය ඉවත් කරන ලදී.");
+      });
+
+      // Install Help Modal
+      document.getElementById("install-help-btn").addEventListener("click", () => {
+        document.getElementById("install-modal").classList.remove("hidden");
+      });
+
+      // Backup / Restore
+      document.getElementById("export-backup-btn").addEventListener("click", exportBackup);
+      document.getElementById("import-backup-input").addEventListener("change", importBackup);
+      document.getElementById("clear-month-btn").addEventListener("click", () => {
+        const monthName = MONTHS_SI[parseInt(document.getElementById("global-month").value, 10)];
+        askConfirm(
+          "මාසයේ දත්ත මකන්න",
+          `${monthName} මාසයේ සියලුම දෛනික දත්ත මකා දැමීමට ඔබට විශ්වාසද?`,
+          () => {
+            delete appData.months[getMonthKey()];
+            saveData();
+            loadDayIntoForm();
+            renderReports();
+            showToast(`${monthName} මාසයේ දත්ත මකන ලදී.`);
+          }
+        );
+      });
+
+      // Online / Offline indicator
+      window.addEventListener("online", updateOnlineStatus);
+      window.addEventListener("offline", updateOnlineStatus);
+      updateOnlineStatus();
+
+      // Initial render
+      updateDayDropdown();
+      syncSettingsFromMonth();
+      document.getElementById("entry-day").value = String(now.getDate());
+      loadDayIntoForm();
+      renderReports();
+    }
+
+    function updateOnlineStatus() {
+      const badge = document.getElementById("offline-badge");
+      if (navigator.onLine) {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-300 inline-block"></span> Online • Auto-Saved`;
+      } else {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-300 inline-block"></span> Offline මාදිලිය`;
+      }
+    }
+
+    function applyCoverPhoto() {
+      const bg = document.getElementById("hero-bg");
+      const removeBtn = document.getElementById("remove-cover-btn");
+      if (appData.coverPhoto) {
+        bg.style.backgroundImage = `url('${appData.coverPhoto}')`;
+        removeBtn.classList.remove("hidden");
+      } else {
+        bg.style.backgroundImage = "";
+        removeBtn.classList.add("hidden");
+      }
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(tabId).classList.remove("hidden");
+
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        if (b.dataset.tab === tabId) {
+          b.className = "tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-700 text-white shadow-sm transition";
+        } else {
+          b.className = "tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-50 text-teal-800 hover:bg-teal-100 transition";
+        }
+      });
+
+      if (tabId === "tab-annex05" || tabId === "tab-annex09") {
+        renderReports();
+      }
+    }
+
+    function updateDayDropdown() {
+      const year = parseInt(document.getElementById("global-year").value, 10);
+      const month = parseInt(document.getElementById("global-month").value, 10);
+      const maxDays = daysInMonth(year, month);
+      const daySel = document.getElementById("entry-day");
+      const prev = parseInt(daySel.value, 10) || 1;
+      daySel.innerHTML = "";
+      for (let d = 1; d <= maxDays; d++) {
+        const opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = `${d} වන දින`;
+        daySel.appendChild(opt);
+      }
+      daySel.value = Math.min(prev, maxDays);
+    }
+
+    function syncSettingsFromMonth() {
+      const key = getMonthKey();
+      const monthObj = appData.months[key];
+      if (monthObj && monthObj.settings) {
+        if (monthObj.settings.students) {
+          document.getElementById("global-students").value = monthObj.settings.students;
+        }
+        if (monthObj.settings.grade) {
+          document.getElementById("global-grade").value = monthObj.settings.grade;
+        }
+      }
+    }
+
+    function buildRecipeText(entry) {
+      if (!entry) return "";
+      const parts = [
+        entry.rice,
+        entry.dal,
+        entry.veg1,
+        entry.veg2,
+        entry.protein,
+        entry.greens,
+        entry.customFood
+      ].map(s => (s || "").trim()).filter(Boolean);
+      return parts.join(", ");
+    }
+
+    function recalcFormTotals() {
+      const girls = parseInt(document.getElementById("f-girls").value, 10) || 0;
+      const boys = parseInt(document.getElementById("f-boys").value, 10) || 0;
+      const total = girls + boys;
+      const totalStudents = parseInt(document.getElementById("global-students").value, 10) || 145;
+      const pct = totalStudents > 0 ? ((total / totalStudents) * 100).toFixed(1) : "0.0";
+      const amount = total * UNIT_PRICE;
+
+      document.getElementById("f-total").value = total;
+      document.getElementById("f-percent").value = `${pct}%`;
+      document.getElementById("f-amount").value = amount.toLocaleString("en-LK");
+    }
+
+    function loadDayIntoForm() {
+      const key = getMonthKey();
+      const day = document.getElementById("entry-day").value;
+      const entry = (appData.months[key] && appData.months[key].days[day]) || null;
+
+      document.getElementById("f-girls").value = entry ? entry.girls : "";
+      document.getElementById("f-boys").value = entry ? entry.boys : "";
+      document.getElementById("f-rice").value = entry ? (entry.rice || "") : "";
+      document.getElementById("f-dal").value = entry ? (entry.dal || "") : "";
+      document.getElementById("f-veg1").value = entry ? (entry.veg1 || "") : "";
+      document.getElementById("f-veg2").value = entry ? (entry.veg2 || "") : "";
+      document.getElementById("f-protein").value = entry ? (entry.protein || "") : "";
+      document.getElementById("f-greens").value = entry ? (entry.greens || "") : "";
+      document.getElementById("f-custom-food").value = entry ? (entry.customFood || "") : "";
+      document.getElementById("f-donor").value = entry ? (entry.donor || "") : "";
+      document.getElementById("f-eggs").value = entry ? (entry.eggs || "") : "";
+      document.getElementById("f-fruit").value = entry ? (entry.fruit || "") : "";
+      document.getElementById("f-officer").value = entry ? (entry.officer || "") : "";
+      document.getElementById("f-handwash").value = entry ? (entry.handwash || "හොඳයි") : "හොඳයි";
+      document.getElementById("f-quantity").value = entry ? (entry.quantity || "සතුටුදායකයි") : "සතුටුදායකයි";
+      document.getElementById("f-quality").value = entry ? (entry.quality || "ඔව්") : "ඔව්";
+      document.getElementById("f-note").value = entry ? (entry.note || "සතුටුදායකයි") : "සතුටුදායකයි";
+
+      recalcFormTotals();
+    }
+
+    function saveCurrentDay() {
+      const key = getMonthKey();
+      const day = document.getElementById("entry-day").value;
+      const monthObj = getOrCreateMonth(key);
+
+      monthObj.settings.students = parseInt(document.getElementById("global-students").value, 10) || 145;
+      monthObj.settings.grade = document.getElementById("global-grade").value || "1-9";
+
+      const girls = parseInt(document.getElementById("f-girls").value, 10) || 0;
+      const boys = parseInt(document.getElementById("f-boys").value, 10) || 0;
+
+      monthObj.days[day] = {
+        girls,
+        boys,
+        rice: document.getElementById("f-rice").value,
+        dal: document.getElementById("f-dal").value,
+        veg1: document.getElementById("f-veg1").value,
+        veg2: document.getElementById("f-veg2").value,
+        protein: document.getElementById("f-protein").value,
+        greens: document.getElementById("f-greens").value,
+        customFood: document.getElementById("f-custom-food").value.trim(),
+        donor: document.getElementById("f-donor").value,
+        eggs: parseInt(document.getElementById("f-eggs").value, 10) || 0,
+        fruit: document.getElementById("f-fruit").value,
+        officer: document.getElementById("f-officer").value,
+        handwash: document.getElementById("f-handwash").value.trim() || "හොඳයි",
+        quantity: document.getElementById("f-quantity").value.trim() || "සතුටුදායකයි",
+        quality: document.getElementById("f-quality").value || "ඔව්",
+        note: document.getElementById("f-note").value.trim() || "සතුටුදායකයි"
+      };
+
+      saveData();
+      renderReports();
+      showToast(`${day} වන දිනයේ දත්ත සාර්ථකව සුරකින ලදී!`);
+    }
+
+    // =========================================================
+    // 4. RENDER ANNEX 05, ANNEX 09 & DASHBOARD STATS
+    // =========================================================
+    function renderReports() {
+      const year = parseInt(document.getElementById("global-year").value, 10);
+      const monthIdx = parseInt(document.getElementById("global-month").value, 10);
+      const monthName = MONTHS_SI[monthIdx];
+      const maxDays = daysInMonth(year, monthIdx);
+      const totalStudents = parseInt(document.getElementById("global-students").value, 10) || 145;
+      const grade = document.getElementById("global-grade").value || "1-9";
+
+      const key = getMonthKey();
+      const monthObj = appData.months[key] || { settings: {}, days: {} };
+
+      // Headers
+      document.getElementById("a5-year").textContent = year;
+      document.getElementById("a5-month").textContent = monthName;
+      document.getElementById("a5-grade").textContent = grade;
+      document.getElementById("a5-students").textContent = totalStudents;
+
+      document.getElementById("a9-year").textContent = year;
+      document.getElementById("a9-month").textContent = monthName;
+      document.getElementById("a9-students").textContent = totalStudents;
+
+      // Missed days & reason
+      const missedDays = monthObj.settings?.missedDays || "";
+      const missedReason = monthObj.settings?.missedReason || "";
+      document.getElementById("a5-missed-days").value = missedDays;
+      document.getElementById("a5-missed-days-print").textContent = missedDays;
+      document.getElementById("a5-missed-reason").value = missedReason;
+      document.getElementById("a5-missed-reason-print").textContent = missedReason;
+
+      const a5Body = document.getElementById("a5-tbody");
+      const a9Body = document.getElementById("a9-tbody");
+      a5Body.innerHTML = "";
+      a9Body.innerHTML = "";
+
+      let sumGirls = 0, sumBoys = 0, sumTotal = 0, sumAmount = 0, sumEggs = 0, filledDays = 0;
+
+      for (let d = 1; d <= 31; d++) {
+        const isValidDay = d <= maxDays;
+        const entry = isValidDay ? monthObj.days[String(d)] : null;
+        const hasData = !!entry;
+
+        const girls = hasData ? (entry.girls || 0) : 0;
+        const boys = hasData ? (entry.boys || 0) : 0;
+        const total = girls + boys;
+        const pct = totalStudents > 0 ? ((total / totalStudents) * 100).toFixed(1) : "0.0";
+        const amount = total * UNIT_PRICE;
+        const eggs = hasData ? (entry.eggs || 0) : 0;
+        const recipe = hasData ? buildRecipeText(entry) : "";
+
+        if (hasData) {
+          filledDays++;
+          sumGirls += girls;
+          sumBoys += boys;
+          sumTotal += total;
+          sumAmount += amount;
+          sumEggs += eggs;
+        }
+
+        // Annex 05 Row
+        const tr5 = document.createElement("tr");
+        if (!isValidDay) tr5.className = "bg-slate-100 text-slate-400";
+        tr5.innerHTML = `
+          <td class="text-center font-semibold">${d}</td>
+          <td class="text-center font-semibold">${hasData ? total : ""}</td>
+          <td>${recipe}</td>
+          <td class="text-center">${hasData ? (entry.handwash || "හොඳයි") : ""}</td>
+          <td class="text-center">${hasData ? (entry.quantity || "සතුටුදායකයි") : ""}</td>
+          <td class="text-center">${hasData ? (entry.quality || "ඔව්") : ""}</td>
+          <td></td>
+          <td class="text-center">${hasData ? (entry.officer || "") : ""}</td>
+          <td class="text-center">${hasData ? (entry.note || "සතුටුදායකයි") : ""}</td>
+          <td></td>
+        `;
+        a5Body.appendChild(tr5);
+
+        // Annex 09 Row
+        const tr9 = document.createElement("tr");
+        if (!isValidDay) tr9.className = "bg-slate-100 text-slate-400";
+        tr9.innerHTML = `
+          <td class="text-center font-semibold">${d}</td>
+          <td class="text-center">${hasData ? girls : ""}</td>
+          <td class="text-center">${hasData ? boys : ""}</td>
+          <td class="text-center font-semibold">${hasData ? total : ""}</td>
+          <td class="text-center">${hasData ? pct + "%" : ""}</td>
+          <td class="text-center">${hasData ? UNIT_PRICE : ""}</td>
+          <td class="text-right pr-1 font-semibold">${hasData ? amount.toLocaleString("en-LK") : ""}</td>
+          <td class="text-center">${hasData ? (entry.donor || "") : ""}</td>
+          <td>${recipe}</td>
+          <td class="text-center">${hasData && eggs > 0 ? eggs : ""}</td>
+          <td class="text-center">${hasData ? (entry.fruit || "") : ""}</td>
+        `;
+        a9Body.appendChild(tr9);
+      }
+
+      // Annex 09 Totals Row
+      document.getElementById("a9-sum-girls").textContent = sumGirls;
+      document.getElementById("a9-sum-boys").textContent = sumBoys;
+      document.getElementById("a9-sum-total").textContent = sumTotal;
+      document.getElementById("a9-sum-amount").textContent = sumAmount.toLocaleString("en-LK");
+      document.getElementById("a9-sum-eggs").textContent = sumEggs;
+
+      // Dashboard Quick Stats
+      document.getElementById("stat-days").textContent = filledDays;
+      document.getElementById("stat-total-meals").textContent = sumTotal;
+      document.getElementById("stat-total-amount").textContent = `රු. ${sumAmount.toLocaleString("en-LK")}`;
+      document.getElementById("stat-total-eggs").textContent = sumEggs;
+    }
+
+    // =========================================================
+    // 5. PRINTING (SINGLE PAGE A4 PDF)
+    // =========================================================
+    function printReport(which) {
+      document.body.classList.remove("printing-annex05", "printing-annex09");
+      document.body.classList.add(which === "annex05" ? "printing-annex05" : "printing-annex09");
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove("printing-annex05", "printing-annex09");
+        }, 500);
+      }, 100);
+    }
+
+    // =========================================================
+    // 6. BACKUP & RESTORE
+    // =========================================================
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `school_meal_backup_${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Backup ගොනුව Download විය!");
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== "object" || !parsed.months) {
+            throw new Error("Invalid format");
+          }
+          appData = parsed;
+          saveData();
+          applyCoverPhoto();
+          syncSettingsFromMonth();
+          loadDayIntoForm();
+          renderReports();
+          showToast("දත්ත සාර්ථකව Restore කරන ලදී!");
+        } catch (err) {
+          showToast("වලංගු නොවන Backup ගොනුවකි!", true);
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    // Start app
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
